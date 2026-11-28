@@ -21,6 +21,7 @@ git -C "$SOURCE" rev-parse HEAD | tee "$ROOT/work/upstream-commit.txt"
 rustup target add wasm32-unknown-unknown
 APP="$SOURCE/trainworld/app"
 node "$ROOT/patch-game.cjs" "$APP"
+(cd "$SOURCE/trainworld/sim"; cargo test --lib --profile agent track::save::tests)
 cd "$APP"
 if [[ -f package-lock.json ]]; then npm ci; else npm install; fi
 npm run build
@@ -49,7 +50,7 @@ codesign --verify --deep --strict "$APP_PATH"
 DMG_DIR=$(mktemp -d "$ROOT/work/dmg.XXXXXX")
 ditto "$APP_PATH" "$DMG_DIR/RailWorldMac.app"
 ln -s /Applications "$DMG_DIR/Applications"
-DMG="$ROOT/output/RailWorldMac-0.2.0-$ARCH.dmg"
+DMG="$ROOT/output/RailWorldMac-0.3.0-$ARCH.dmg"
 hdiutil create -volname 'RailWorld Mac' -srcfolder "$DMG_DIR" -format UDZO -ov "$DMG"
 hdiutil verify "$DMG"
 SRC_DIR=$(mktemp -d "$ROOT/work/source.XXXXXX")

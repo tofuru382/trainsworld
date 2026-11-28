@@ -2,6 +2,7 @@
 const {app,BrowserWindow,Menu,dialog,shell,session}=require('electron');
 const fs=require('node:fs'), path=require('node:path'), os=require('node:os');
 const {makeServer}=require('./server.cjs');
+const {readMetadata}=require('./native.cjs');
 const PORT=38741, BASE='http://127.0.0.1:'+PORT;
 const HOME=path.join(app.getPath('appData'),'RailWorldMac');
 fs.mkdirSync(HOME,{recursive:true});app.setPath('userData',HOME);
@@ -28,7 +29,8 @@ app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.foc
 app.whenReady().then(async()=>{
 session.defaultSession.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));
 const version=fs.readFileSync(path.join(__dirname,'data-version.txt'),'utf8').trim();
-server=makeServer({root:path.join(__dirname,'game'),version});
+const helper=path.join(__dirname,'railworld-metadata');
+server=makeServer({root:path.join(__dirname,'game'),version,nativeMetadata:fs.existsSync(helper)?bytes=>readMetadata(helper,bytes):null});
 await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(PORT,'127.0.0.1',resolve);});
 await createWindow();app.on('activate',()=>{if(!win)createWindow().catch(e=>dialog.showErrorBox('起動エラー',String(e)));});
 }).catch(e=>{dialog.showErrorBox('起動エラー',e.message+'\nポート'+PORT+'が使用中の場合は他のアプリを終了してください。');app.quit();});

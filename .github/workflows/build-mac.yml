@@ -5,6 +5,7 @@ on:
     paths:
       - 'Build.command'
       - 'desktop/**'
+      - 'native/**'
       - 'patch-game.cjs'
       - 'test-server.cjs'
       - '.github/workflows/build-mac.yml'
@@ -36,6 +37,7 @@ jobs:
       - name: Test wrapper server and syntax
         run: |
           node --check desktop/main.cjs
+          node --check desktop/native.cjs
           node --check patch-game.cjs
           node test-server.cjs
       - name: Build and verify DMG

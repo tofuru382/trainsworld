@@ -21,6 +21,9 @@ git -C "$SOURCE" rev-parse HEAD | tee "$ROOT/work/upstream-commit.txt"
 rustup target add wasm32-unknown-unknown
 APP="$SOURCE/trainworld/app"
 node "$ROOT/patch-game.cjs" "$APP"
+cp "$ROOT/native/metadata.rs" "$SOURCE/trainworld/sim/src/bin/railworld_metadata.rs"
+git -C "$SOURCE" add -N trainworld/sim/src/bin/railworld_metadata.rs
+(cd "$SOURCE/trainworld/sim"; cargo build --release --bin railworld_metadata)
 (cd "$SOURCE/trainworld/sim"; cargo test --lib --profile agent track::save::tests)
 cd "$APP"
 if [[ -f package-lock.json ]]; then npm ci; else npm install; fi
@@ -28,6 +31,9 @@ npm run build
 [[ -f dist/index.html ]]
 STAGE=$(mktemp -d "$ROOT/work/stage.XXXXXX")
 cp -R "$ROOT/desktop/." "$STAGE/"
+cp "$SOURCE/trainworld/sim/target/release/railworld_metadata" "$STAGE/railworld-metadata"
+chmod 755 "$STAGE/railworld-metadata"
+codesign --force --sign - "$STAGE/railworld-metadata"
 cp -R dist "$STAGE/game"
 cp "$SOURCE/trainworld/data-version.txt" "$STAGE/data-version.txt"
 cp "$SOURCE/LICENSE" "$STAGE/LICENSE"
@@ -50,14 +56,14 @@ codesign --verify --deep --strict "$APP_PATH"
 DMG_DIR=$(mktemp -d "$ROOT/work/dmg.XXXXXX")
 ditto "$APP_PATH" "$DMG_DIR/RailWorldMac.app"
 ln -s /Applications "$DMG_DIR/Applications"
-DMG="$ROOT/output/RailWorldMac-0.3.0-$ARCH.dmg"
+DMG="$ROOT/output/RailWorldMac-0.4.0-$ARCH.dmg"
 hdiutil create -volname 'RailWorld Mac' -srcfolder "$DMG_DIR" -format UDZO -ov "$DMG"
 hdiutil verify "$DMG"
 SRC_DIR=$(mktemp -d "$ROOT/work/source.XXXXXX")
 mkdir -p "$SRC_DIR/upstream" "$SRC_DIR/wrapper"
 git -C "$SOURCE" archive HEAD | tar -xf - -C "$SRC_DIR/upstream"
 git -C "$SOURCE" diff --binary > "$SRC_DIR/upstream.patch"
-cp -R "$ROOT/desktop" "$ROOT/.github" "$ROOT/Build.command" "$ROOT/patch-game.cjs" "$ROOT/test-server.cjs" "$ROOT/README.md" "$SRC_DIR/wrapper/"
+cp -R "$ROOT/desktop" "$ROOT/native" "$ROOT/.github" "$ROOT/Build.command" "$ROOT/patch-game.cjs" "$ROOT/test-server.cjs" "$ROOT/README.md" "$SRC_DIR/wrapper/"
 cp "$ROOT/work/upstream-commit.txt" "$SRC_DIR/"
 cp "$BUILDER/package.json" "$BUILDER/package-lock.json" "$SRC_DIR/"
 if [[ -f "$APP/package-lock.json" ]]; then cp "$APP/package-lock.json" "$SRC_DIR/game-package-lock.json"; fi

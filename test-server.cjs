@@ -17,5 +17,15 @@ r=await fetch(url+'/noritetsu/test');assert.equal(r.status,200);assert.equal(las
 r=await fetch(url+'/packs/%2e%2e%2fsecret');assert.equal(r.status,400);
 r=await fetch(url+'/',{method:'POST'});assert.equal(r.status,405);
 console.log('PASS: static, MIME, ranges, HEAD, 404, data proxy, terrain, real network, traversal, POST');
+const native=makeServer({root,version:'2026-11-25',nativeMetadata:async b=>{assert.deepEqual([...b],[1,2,3]);const out=Buffer.alloc(8);return out;}});
+await new Promise(r=>native.listen(0,'127.0.0.1',r));
+try{
+ const base='http://127.0.0.1:'+native.address().port, endpoint=base+'/__railworld/native-metadata';
+ const body=Buffer.from([1,2,3]), headers={'content-type':'application/octet-stream','origin':base,'sec-fetch-site':'same-origin'};
+ let t=await fetch(endpoint,{method:'POST',headers,body});assert.equal(t.status,200);assert.equal((await t.arrayBuffer()).byteLength,8);
+ t=await fetch(endpoint,{method:'POST',headers:{...headers,origin:'https://example.org'},body});assert.equal(t.status,403);
+ t=await fetch(endpoint,{method:'POST',headers:{...headers,'content-type':'text/plain'},body});assert.equal(t.status,403);
+ console.log('PASS: native bridge loopback validation and binary response');
+}finally{await new Promise(r=>native.close(r));}
 }finally{await new Promise(r=>server.close(r));fs.rmSync(root,{recursive:true,force:true});}
 })().catch(e=>{console.error(e);process.exitCode=1;});

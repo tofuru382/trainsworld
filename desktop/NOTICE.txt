@@ -1,4 +1,4 @@
-RailWorld Mac 0.3 — unofficial desktop prototype
+RailWorld Mac 0.4 — unofficial desktop prototype
 Based on trainsworld by Anita / circularsquare: https://github.com/circularsquare/trainsworld
 Upstream code: GNU Affero General Public License v3.0; upstream data ODbL, fonts and other assets retain their own licenses. See LICENSE and UPSTREAM-NOTICE.md.
 Wrapper and build scripts: AGPL-3.0-only. No warranty. Not affiliated with upstream.

@@ -1,0 +1,57 @@
+name: Build macOS DMG
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: 'TrainsWorld upstream commit, tag or branch'
+        default: 'main'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  dmg:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare Rust and wasm-pack
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustup target add wasm32-unknown-unknown
+          cargo install wasm-pack --version 0.15.0 --locked
+      - name: Test wrapper server
+        run: node test-server.cjs
+      - name: Build and verify DMG
+        env:
+          UPSTREAM_REF: ${{ inputs.upstream_ref || 'main' }}
+        run: bash Build.command
+      - name: Upload DMG and source
+        uses: actions/upload-artifact@v4
+        with:
+          name: RailWorldMac-${{ matrix.arch }}
+          path: |
+            output/*.dmg
+            output/*.sha256
+            output/*.tar.gz
+          if-no-files-found: error
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ matrix.arch }}
+          path: work/build.log
+          if-no-files-found: ignore

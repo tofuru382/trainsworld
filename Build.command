@@ -49,7 +49,7 @@ codesign --verify --deep --strict "$APP_PATH"
 DMG_DIR=$(mktemp -d "$ROOT/work/dmg.XXXXXX")
 ditto "$APP_PATH" "$DMG_DIR/RailWorldMac.app"
 ln -s /Applications "$DMG_DIR/Applications"
-DMG="$ROOT/output/RailWorldMac-0.1.0-$ARCH.dmg"
+DMG="$ROOT/output/RailWorldMac-0.2.0-$ARCH.dmg"
 hdiutil create -volname 'RailWorld Mac' -srcfolder "$DMG_DIR" -format UDZO -ov "$DMG"
 hdiutil verify "$DMG"
 SRC_DIR=$(mktemp -d "$ROOT/work/source.XXXXXX")

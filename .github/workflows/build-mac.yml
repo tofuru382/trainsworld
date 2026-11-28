@@ -12,7 +12,7 @@ on:
     inputs:
       upstream_ref:
         description: 'TrainsWorld upstream commit, tag or branch'
-        default: 'main'
+        default: '3a340c49a1d6b594fef346cc04d3c719a433026f'
         required: true
         type: string
 permissions:
@@ -41,11 +41,14 @@ jobs:
           rustup default stable
           rustup target add wasm32-unknown-unknown
           cargo install wasm-pack --version 0.15.0 --locked
-      - name: Test wrapper server
-        run: node test-server.cjs
+      - name: Test wrapper server and syntax
+        run: |
+          node --check desktop/main.cjs
+          node --check patch-game.cjs
+          node test-server.cjs
       - name: Build and verify DMG
         env:
-          UPSTREAM_REF: ${{ inputs.upstream_ref || 'main' }}
+          UPSTREAM_REF: ${{ inputs.upstream_ref || '3a340c49a1d6b594fef346cc04d3c719a433026f' }}
         run: bash Build.command
       - name: Upload DMG and source
         uses: actions/upload-artifact@v4

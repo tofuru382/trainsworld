@@ -19,15 +19,7 @@ permissions:
   contents: read
 jobs:
   dmg:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            arch: arm64
-          - runner: macos-15-intel
-            arch: x64
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +45,7 @@ jobs:
       - name: Upload DMG and source
         uses: actions/upload-artifact@v4
         with:
-          name: RailWorldMac-${{ matrix.arch }}
+          name: RailWorldMac-arm64
           path: |
             output/*.dmg
             output/*.sha256
@@ -63,6 +55,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log-${{ matrix.arch }}
+          name: build-log-arm64
           path: work/build.log
           if-no-files-found: ignore

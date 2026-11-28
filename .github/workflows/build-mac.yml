@@ -1,5 +1,13 @@
 name: Build macOS DMG
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'Build.command'
+      - 'desktop/**'
+      - 'patch-game.cjs'
+      - 'test-server.cjs'
+      - '.github/workflows/build-mac.yml'
   workflow_dispatch:
     inputs:
       upstream_ref:

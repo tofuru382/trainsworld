@@ -23,10 +23,11 @@ APP="$SOURCE/trainworld/app"
 node "$ROOT/patch-game.cjs" "$APP"
 cp "$ROOT/native/metadata.rs" "$SOURCE/trainworld/sim/src/bin/railworld_metadata.rs"
 git -C "$SOURCE" add -N trainworld/sim/src/bin/railworld_metadata.rs
-(cd "$SOURCE/trainworld/sim"; cargo build --release --bin railworld_metadata)
+(cd "$SOURCE/trainworld/sim"; cargo build --release --features demand --bin railworld_metadata)
 (cd "$SOURCE/trainworld/sim"; cargo test --lib --profile agent track::save::tests)
 (cd "$SOURCE/trainworld/sim"; cargo test --lib --features demand --profile agent mac_parallel_skims_match_serial; cargo test --lib --features demand --profile agent lanes_match_the_scalar_exp_and_ln_to_the_bit)
 (cd "$SOURCE/trainworld/sim"; cargo test --lib --features demand --profile agent mac_csr_matches_stable_sort; cargo test --lib --features demand --profile agent demand::kernel::tests; cargo test --lib --profile agent track::timing)
+(cd "$SOURCE/trainworld/sim"; cargo test --lib --features demand --profile agent mac_rpc_columns_match_local)
 node "$SOURCE/trainworld/checks/t3373-plan.mjs"
 node "$SOURCE/trainworld/checks/t3373-sums.mjs"
 node "$SOURCE/trainworld/checks/mac-shared-demand.mjs"
@@ -62,7 +63,7 @@ codesign --verify --deep --strict "$APP_PATH"
 DMG_DIR=$(mktemp -d "$ROOT/work/dmg.XXXXXX")
 ditto "$APP_PATH" "$DMG_DIR/RailWorldMac.app"
 ln -s /Applications "$DMG_DIR/Applications"
-DMG="$ROOT/output/RailWorldMac-0.7.0-$ARCH.dmg"
+DMG="$ROOT/output/RailWorldMac-0.8.0-$ARCH.dmg"
 hdiutil create -volname 'RailWorld Mac' -srcfolder "$DMG_DIR" -format UDZO -ov "$DMG"
 hdiutil verify "$DMG"
 SRC_DIR=$(mktemp -d "$ROOT/work/source.XXXXXX")

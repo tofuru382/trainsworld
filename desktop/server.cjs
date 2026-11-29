@@ -10,14 +10,16 @@ if(pathname.startsWith('/packs/'))return origin+'/trainworld/'+encodeURIComponen
 if(pathname.startsWith('/noritetsu/'))return origin+pathname+search;
 return null;}
 function reply(res,code,msg){if(res.headersSent){res.destroy();return;}res.writeHead(code,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});res.end(msg);}
-function makeServer({root,version,fetchImpl=globalThis.fetch,nativeMetadata=null}){
+function makeServer({root,version,fetchImpl=globalThis.fetch,nativeMetadata=null,nativeSkims=null}){
 let nativeBusy=false;
 const NATIVE_LIMIT=32*1024*1024;
 root=path.resolve(root);
 if(!/^[a-zA-Z0-9._-]+$/.test(version)||version==='.'||version==='..')throw Error('Invalid data version');
 return http.createServer(async(req,res)=>{
 try{
-if(req.url==='/__railworld/native-metadata'&&req.method==='POST'&&nativeMetadata){
+const skim=req.url==='/__railworld/native-skims';
+const native=skim?nativeSkims:req.url==='/__railworld/native-metadata'?nativeMetadata:null;
+if(native&&req.method==='POST'){
  const origin='http://'+req.headers.host;
  if(req.headers.host!=='127.0.0.1:'+req.socket.localPort || req.headers.origin!==origin || req.headers['sec-fetch-site']!=='same-origin' || req.headers['content-type']!=='application/octet-stream'){reply(res,403,'Forbidden');return;}
  const n=Number(req.headers['content-length']);
@@ -28,8 +30,8 @@ if(req.url==='/__railworld/native-metadata'&&req.method==='POST'&&nativeMetadata
   let total=0;const chunks=[];
   for await(const b of req){total+=b.length;if(total>n||total>NATIVE_LIMIT)throw Error('Invalid body length');chunks.push(b);}
   if(total!==n)throw Error('Truncated body');
-  const result=await nativeMetadata(Buffer.concat(chunks,total));
-  if(!Buffer.isBuffer(result)||result.length<8||result.length%8||result.length>NATIVE_LIMIT)throw Error('Invalid native response');
+  const result=await native(Buffer.concat(chunks,total));
+  if(!Buffer.isBuffer(result)||result.length<8||(!skim&&result.length%8)||result.length>NATIVE_LIMIT)throw Error('Invalid native response');
   res.writeHead(200,{'content-type':'application/octet-stream','content-length':result.length,'cache-control':'no-store','x-content-type-options':'nosniff'});res.end(result);
  }finally{nativeBusy=false;}
  return;

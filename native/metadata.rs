@@ -7,7 +7,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut bytes = Vec::new();
     io::stdin().lock().take(MAX + 1).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > MAX { return Err("track exceeds native bridge limit".into()); }
-    let meta = TrackApi::save_metadata(&bytes);
+    let meta = TrackApi::save_scan(&bytes);
     let mut out = io::BufWriter::new(io::stdout().lock());
     for x in meta { out.write_all(&x.to_le_bytes())?; }
     out.flush()?;

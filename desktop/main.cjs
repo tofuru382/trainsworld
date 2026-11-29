@@ -30,7 +30,11 @@ app.whenReady().then(async()=>{
 session.defaultSession.setPermissionRequestHandler((_wc,_permission,cb)=>cb(false));
 const version=fs.readFileSync(path.join(__dirname,'data-version.txt'),'utf8').trim();
 const helper=path.join(__dirname,'railworld-metadata');
-server=makeServer({root:path.join(__dirname,'game'),version,nativeMetadata:fs.existsSync(helper)?bytes=>readMetadata(helper,bytes):null,nativeSkims:fs.existsSync(helper)?bytes=>readSkims(helper,bytes):null});
+server=makeServer({root:path.join(__dirname,'game'),version,nativeMetadata:fs.existsSync(helper)?bytes=>readMetadata(helper,bytes):null,nativeSkims:fs.existsSync(helper)?async bytes=>{
+ const start=performance.now();
+ try{const out=await readSkims(helper,bytes);logPerf('native skim RPC '+JSON.stringify({ms:Math.round(performance.now()-start),request:bytes.length,response:out.length}));return out;}
+ catch(e){logPerf('native skim RPC failed '+String(e.message));throw e;}
+}:null});
 await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(PORT,'127.0.0.1',resolve);});
 await createWindow();app.on('activate',()=>{if(!win)createWindow().catch(e=>dialog.showErrorBox('起動エラー',String(e)));});
 }).catch(e=>{dialog.showErrorBox('起動エラー',e.message+'\nポート'+PORT+'が使用中の場合は他のアプリを終了してください。');app.quit();});

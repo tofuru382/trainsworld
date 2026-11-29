@@ -25,6 +25,11 @@ cp "$ROOT/native/metadata.rs" "$SOURCE/trainworld/sim/src/bin/railworld_metadata
 git -C "$SOURCE" add -N trainworld/sim/src/bin/railworld_metadata.rs
 (cd "$SOURCE/trainworld/sim"; cargo build --release --bin railworld_metadata)
 (cd "$SOURCE/trainworld/sim"; cargo test --lib --profile agent track::save::tests)
+(cd "$SOURCE/trainworld/sim"; cargo test --lib --features demand --profile agent mac_parallel_skims_match_serial; cargo test --lib --features demand --profile agent lanes_match_the_scalar_exp_and_ln_to_the_bit)
+node "$SOURCE/trainworld/checks/t3373-plan.mjs"
+node "$SOURCE/trainworld/checks/t3373-sums.mjs"
+node "$SOURCE/trainworld/checks/mac-shared-demand.mjs"
+git -C "$SOURCE" add -N trainworld/app/src/workers/macSharedDemand.ts trainworld/checks/mac-shared-demand.mjs
 cd "$APP"
 if [[ -f package-lock.json ]]; then npm ci; else npm install; fi
 npm run build
@@ -56,7 +61,7 @@ codesign --verify --deep --strict "$APP_PATH"
 DMG_DIR=$(mktemp -d "$ROOT/work/dmg.XXXXXX")
 ditto "$APP_PATH" "$DMG_DIR/RailWorldMac.app"
 ln -s /Applications "$DMG_DIR/Applications"
-DMG="$ROOT/output/RailWorldMac-0.5.0-$ARCH.dmg"
+DMG="$ROOT/output/RailWorldMac-0.6.0-$ARCH.dmg"
 hdiutil create -volname 'RailWorld Mac' -srcfolder "$DMG_DIR" -format UDZO -ov "$DMG"
 hdiutil verify "$DMG"
 SRC_DIR=$(mktemp -d "$ROOT/work/source.XXXXXX")

@@ -41,7 +41,7 @@ const file=path.resolve(root,'.'+(decoded==='/'?'/index.html':decoded));
 if(!file.startsWith(root+path.sep)){reply(res,403,'Forbidden');return;}
 let stat;try{stat=await fs.promises.stat(file);}catch{}
 if(stat?.isFile()){
-const headers={'content-type':MIME[path.extname(file)]||'application/octet-stream','accept-ranges':'bytes','cache-control':decoded.startsWith('/assets/')?'public, max-age=31536000, immutable':'no-cache'};
+const headers={'cross-origin-opener-policy':'same-origin','cross-origin-embedder-policy':'credentialless','content-type':MIME[path.extname(file)]||'application/octet-stream','accept-ranges':'bytes','cache-control':decoded.startsWith('/assets/')?'public, max-age=31536000, immutable':'no-cache'};
 let a=0,b=stat.size-1,status=200;
 const range=req.headers.range;if(range){const m=/^bytes=(\d+)-(\d*)$/.exec(range);
 if(!m){res.writeHead(416,{'content-range':'bytes */'+stat.size});res.end();return;}
